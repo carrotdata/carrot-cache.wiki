@@ -1,8 +1,10 @@
 # Memcarrot
-* [Home][home]
-* [Technical documentation][techdocs]
-* [User manual][usermanual]
+* [Overview][overview]
+* [Quick start][quick-start]
+* [Configuration guide][configuration]
+* [Benchmarks][benchmarks]
 
-[home]: https://github.com/myproject/wiki/Home
-[techdocs]: https://github.com/myproject/wiki/Technical-documentation
-[usermanual]: https://github.com/myproject/wiki/User-manual
+[overview]: https://github.com/carrotdata/carrot-cache/wiki/Overview
+[quick-start]: https://github.com/carrotdata/carrrot-cache/wiki/Quick-start
+[configuration]: https://github.com/carrotdata/carrot-cache/wiki/Configuration-guide
+[benchmarks]: https://github.com/carrotdata/carrot-cache/wiki/Benchmarks
