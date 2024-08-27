@@ -10,7 +10,7 @@ With its robust architecture and innovative features, Carrot Cache is poised to 
 ---
 ## High Level Architecture
 
-
+[Carrot Cache High Level Architecture](../../assets/CarrotCache.png)
 Picture 1. High level architecture (Hybrid, L1 -> L2, L2 level is shown)
 ## Cache
 
