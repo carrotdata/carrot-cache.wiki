@@ -11,17 +11,39 @@ With its robust architecture and innovative features, Carrot Cache is poised to 
 ## High Level Architecture
 
 ![Carrot Cache High Level Architecture](https://github.com/carrotdata/carrot-cache/blob/main/assets/CarrotCache.png)
+
 Picture 1. High level architecture (Hybrid, L1 -> L2, L2 level is shown)
 
 ## Cache
 
+Class: [`com.carrotdata.cache.Cache`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/Cache.java)
+
+The top-level entry point for `Carrot Cache` provides API access to the cache with methods such as `get(key)`, `put(key, value)`, and many others. Instances of this class are typically created using the [`Builder`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/Builder.java) helper. For usage examples, refer to the [Quick Start](https://github.com/carrotdata/carrot-cache/wiki/Quick-start) section.
+
+The cache delegates all actual data operations to an instance of [`IOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/io/IOEngine.java), manages garbage collection via the [`Scavenger`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/Scavenger.java), and controls optional controllers such as [`Throughput`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/ThroughputController.java), [`Admission`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/AdmissionController.java), and [`Promotion`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/PromotionController.java). These controllers are optional and disabled by default.
+
 ## IOEngine
+Class: [`com.carrotdata.cache.io.IOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/IOEngine.java)
+
+[`IOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/IOEngine.java) manages data access operations such as reading and writing. The actual read and write processes are handled by [`DataReader`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/DataReader.java) and [`DataWriter`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/DataWriter.java), respectively. These components are pluggable, allowing for custom implementations to support functionalities like data compression/decompression and encryption.
+
+`Carrot Cache` offers two `IOEngine` implementations: [`OffheapIOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/OffheapIOEngine.java) for memory-based caches and [`FileIOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/FileIOEngine.java) for disk-based caches.
 
 ## MemoryIndex
+Class: [`com.carrotdata.cache.index.MemoryIndex`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/index/MemoryIndex.java)
 
+`MemoryIndex` serves as the address book of the cache, providing the physical location of cached objects, whether they reside in memory or on disk. It is a custom implementation of the `HashMap` data structure, designed to support incremental rehashing, which keeps all data off the Java heap, and minimizes random memory accesses. To write and read object location information, `MemoryIndex` uses a pluggable instance of the `IndexFormat` implementation. Several `IndexFormat` implementations are available, ranging in size from 6 to 20 bytes. The size of `IndexFormat` indicates the number of bytes required to store a cached object's location within the `MemoryIndex`.
+> **Note:** `MemoryIndex` does not store object keys, only the hashes of keys. This design may result in hash collisions—a rare situation where a new key overwrites an existing one in the index. If your application is sensitive to these collisions, consider using an `IndexFormat` that supports larger hashes.
+
+`MemoryIndex` also employs an [`EvictionPolicy`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/eviction/EvictionPolicy.java) implementation to manage data eviction. Like other components, `EvictionPolicy` is pluggable, allowing for custom policies to be implemented as needed.
+ 
 ## Data segments
 
+Data segments are the storage locations for cached objects, and they can be located either in memory or on disk. The size of a data segment is configurable, making it one of the few parameters you may need to adjust based on your caching needs. The maximum size for a data segment is 2GB, with the default size set at 4MB. The size of a data segment essentially determines the maximum object size that the cache can store. For more detailed information, please refer to the [Configuration Guide](https://github.com/carrotdata/carrot-cache/wiki/Configuration-guide).
+ 
 ## Eviction policies
+
+
 
 ## Admission controller
 
