@@ -40,7 +40,9 @@ Class: [`com.carrotdata.cache.index.MemoryIndex`](https://github.com/carrotdata/
 ## Data segments
 
 Data segments are the storage locations for cached objects, and they can be located either in memory or on disk. The size of a data segment is configurable, making it one of the few parameters you may need to adjust based on your caching needs. The maximum size for a data segment is 2GB, with the default size set at 4MB. The size of a data segment essentially determines the maximum object size that the cache can store. For more detailed information, please refer to the [Configuration Guide](https://github.com/carrotdata/carrot-cache/wiki/Configuration-guide).
- 
+
+> **Note:** The maximum number of data segments in a cache is 32K, which allows for a maximum cache size of 64TB (32K * 2GB). When sizing your cache, be sure to adjust the segment size accordingly to optimize for your specific storage requirements.
+
 ## Eviction policies
 
 
