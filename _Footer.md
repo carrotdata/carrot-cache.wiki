@@ -1,0 +1,1 @@
+Copyright (c) Carrot Data, Inc. 2024
