@@ -39,7 +39,70 @@ Class: [`com.carrotdata.cache.Cache`](https://github.com/carrotdata/carrot-cache
 
 The top-level entry point for `Carrot Cache` provides API access to the cache with methods such as `get(key)`, `put(key, value)`, and many others. Instances of this class are typically created using the [`Builder`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/Builder.java) helper. For usage examples, refer to the [Quick Start](https://github.com/carrotdata/carrot-cache/wiki/Quick-start) section.
 
-The cache delegates all actual data operations to an instance of [`IOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/io/IOEngine.java), manages garbage collection via the [`Scavenger`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/Scavenger.java), and controls optional controllers such as [`Throughput`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/ThroughputController.java), [`Admission`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/AdmissionController.java), and [`Promotion`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/PromotionController.java). These controllers are optional and disabled by default.
+The cache delegates all actual data operations to an instance of [`IOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/io/IOEngine.java), manages garbage collection via the [`Scavenger`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/Scavenger.java), and controls optional controllers such as [`Throughput`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/ThroughputController.java), [`Admission`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/AdmissionController.java), and [`Promotion`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/controllers/PromotionController.java). These controllers are optional and disabled by default. When creating a new instance of a cache, there are several configuration parameters you’ll need to set, including the cache’s maximum size, data segment size (optional), and cache type (memory or file). These parameters are crucial as they determine the overall capacity, performance, and storage medium of your cache. Properly configuring these settings ensures that the cache operates efficiently and meets the specific needs of your application. Additionally, you may want to adjust other optional settings, such as enabling compression or persistence, to further optimize the cache for your use case.
+
+### Configuration <a name="CacheConf"></a>
+
+- **Config file**
+
+```bash
+#
+# List of all caches logical names, comma-separated
+#
+cache.names=L2
+
+#
+# Caches types ('memory', 'file' only supported), comma-separated
+#
+cache.types=file
+
+# 
+#  Cache root directory - where to save cached data and snapshot
+#
+root.dir.path=./data
+
+#   
+# Data segment size 
+# Default is 4MB (Memory)
+data.segment.size=4194304
+
+# 
+# Maximum storage limit to use for cache 
+# Default - 1GB
+storage.size.max=1073741824
+
+#
+# Class name for cache admission controller implementation (no default)
+#
+L2.admission.controller.impl=AQBasedExpirationAwareAdmissionController
+
+#
+# Class name for cache promotion controller implementation (no default)
+# No promotion controller because L2 is a single level cache
+#
+#promotion.controller.impl=
+
+#
+# Class name for cache throughput controller implementation (no default)
+#
+L2.throughput.controller.impl=com.carrotdata.cache.controllers.BaseThroughputController
+```
+
+- **Java API**
+
+```java
+Builder b = new Builder("L2");
+
+b.withCacheRootDir("./data").
+b.withCacheDataSegmentSize(5_000_000).
+b.withCacheMaximumSize(5_000_000_000)
+b.withAdmissionController(com.carrotdata.cache.controllers.AQBasedExpiurationAwareAdmissionContrller.class.hgetName()).
+b.withThroughputController(com.carrotdata.cache.controllers.BaseThroughputContrller.class.hgetName()).
+
+// Set more configuration
+...
+Cache c = b.buildDiskCache();
+```
 
 ## IOEngine
 Class: [`com.carrotdata.cache.io.IOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/IOEngine.java)
@@ -62,19 +125,38 @@ The abstraction of readers and writers allows for the addition of new functional
 
 - **Config file**
 ```bash
-# For all caches
-block.writer.block.size=4096
-# This overrides the write block size for cache with a logical name 'L1' 
-L1.block.writer.block.size=8192
+#
+# Class name for cache data writer implementation - do not change it if not sure
+#
+L2.data.writer.impl=com.carrotdata.cache.io.BaseDataWriter
+  
+#
+# Class name for cache data reader implementation (Memory) - do not change it if not sure
+#
+L2.memory.data.reader.impl=com.carrotdata.cache.io.BaseMemoryDataReader
+  
+#
+# Class name for cache data reader implementation (File) - do not change it if not sure
+#
+L2.file.data.reader.impl=com.carrotdata.cache.io.BaseFileDataReader
+
+#
+# Compression block size
+#
+compression.block.size=8192
 ```
 
 - **Java API**
 ```java
-Builder b = new Builder("L1");
-b.withBlockWriterBlockSize(8192)
+Builder b = new Builder("L2");
+b.withCacheCompressionBlockSize(8192)
+b.withDataWriter(com.carrotdata.cache.io.BaseDataWriter.class.getName()).
+b.withMemoryDataReader(com.carrotdata.cache.io.BaseMemoryDataReader.class.getName()).
+b.withFileDataReader(com.carrotdata.cache.io.BaseFileDataReader.class.getName()).
+
 // Set more configuration
 ...
-Cache c = b.buildMemoryCache();
+Cache c = b.buildDiskCache();
 ```
 
 ## Memory Index <a name="MemoryIndex"></a>
@@ -104,12 +186,23 @@ The `SLRUEvictionPolicy` (Segmented LRU) is the default policy and is likely suf
 eviction.policy.impl=com.carrotdata.cache.eviction.SLRUEvictionPolicy
 # This overrides the eviction policy for cache with a logical name 'L2' 
 L2.eviction.policy.impl=com.carrotdata.cache.eviction.FIFOEvictionPolicy
+
+#
+# Initial size of the MemoryIndex hash table, i.e size= 2**valueOf('index.slots.power')
+# Default: 16 - 64K slots (2**16). To reduce objects collision probability keep this 
+# number close to the maximum for your application. Let us say, that you estimate for 
+# maximum number of objects in the cache is 100M. Your maximum size for the memory index
+# hash table is 100M/200 = 0.5M and maximum value for this configuration option is log2(0.5M) ~ 20
+# 
+index.slots.power=18
+
 ```
 
 - **Java API**
 ```java
 Builder b = new Builder("L2");
-b.withCacheEvictionPolicy(com.carrotdata.cache.eviction.FIFOEvictionPolicy.class.getName())
+b.withCacheEvictionPolicy(com.carrotdata.cache.eviction.FIFOEvictionPolicy.class.getName()).
+b.withStartIndexNumberOfSlotsPower(18)
 // Set more configuration
 ...
 Cache c = b.buildDiskCache();
@@ -449,12 +542,171 @@ Cache c = b.buildDiskCache();
 ```
 
 ## Scavenger - garbage collector  <a name="Scavenger"></a>
+Class: [`com.carrotdata.cache.Scavenger`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/Scavenger.java)
+
+The `Scavenger` acts as the Garbage Collector of the system, responsible for disposing of deleted, expired, obsolete, and unpopular objects from the cache. By default, `Scavenger` is activated when the overall memory usage of the cache exceeds a predefined threshold. However, if the so-called `vacuum mode` is activated, `Scavenger` will run periodically, attempting to clean the cache even if its size has not yet reached the threshold. This proactive approach helps maintain optimal cache performance by preventing the accumulation of unnecessary data. The periodic clean-up can be particularly beneficial in scenarios where cache turnover is high, ensuring that only relevant data occupies memory.
+
+### Configuration <a name="ConfScavenger"></a>
+
+- **Config file**
+
+```bash
+# 
+# When to start GC (garbage collection) - size of the cache as a fraction of the maximum cache size 
+#
+scavenger.ratio.start=0.99
+
+#
+# When to stop GC (garbage collection) - size of the cache as a fraction of the maximum cache size
+#
+scavenger.ratio.stop=0.9
+
+# 
+# Discard cached entry if its popularity is in this lower percentile  - start value (minimum)
+#
+scavenger.dump.entry.below.min=0.1
+
+#
+# Discard cached entry if its popularity is in this lower percentile - stop value (maximum) 
+#
+scavenger.dump.entry.below.max=0.5
+
+#
+# Scavenger number of threads, increase this number if you have heavy writes
+#
+scavenger.number.threads=1
+
+#
+# Hint to a Scavenger on how to adjust current threshold of minimum popularity to keep object
+# in the cache. This is used in coordination with Throughput controller
+#
+scavenger.dump.entry.below.step=0.05
+
+#
+# Vacuum cleaner interval in seconds
+# Default: -1 - disabled
+vacuum.cleaner.interval=60
+
+#
+# Minimum active data set ratio
+# When vacuum mode is on, this parameter controls the goal for 
+# a periodic vacuum process - minimum ratio of active to a total objects to keep
+#
+active.dataset.ratio.min=0.9
+
+```
+
+- **Java API**
+```java
+Builder b = new Builder("L2");
+
+b.withScavengerStartMemoryRatio(0.99).
+b.withScavengerStopMemoryRatio(0.9).
+b.withScavengerNumberOfThreads(2).
+b.withMinimumActiveDatasetRatio(0.9).
+b.withScavengerDumpEntryBelowMin(0.1).
+b.withScavengerDumpEntryBelowMax(0.5).
+b.withScavengerDumpEntryBelowAdjStep(0.05).
+b.withVacuumCleanerInterval(60)
+// Set more configuration
+...
+Cache c = b.buildDiskCache();
+```
 
 ## Persistence
 
+Cache content can be saved to disk during shutdown and restored when the cache starts up. This feature ensures that cached data is preserved across restarts, reducing the need to repopulate the cache from scratch. By default, cache persistence is disabled, but it can be enabled through configuration settings to meet specific use cases where data retention is important. Enabling persistence can be particularly useful in scenarios where cache warm-up times need to be minimized, ensuring faster access to frequently used data right from the start.
+
+### Configuration <a name="ConfPersistence"></a>
+
+- **Config file**
+
+```bash
+#
+# Save cache content on process's shutdown
+#
+save.on.shutdown=false
+
+#
+# Save only cache 'L1'
+#
+L1.save.on.shutdown=true
+```
+
+- **Java API**
+
+```java
+Builder b = new Builder("L1");
+b.withCacheSaveOnShutdown(true)
+
+// Set more configuration
+...
+Cache c = b.buildMemoryCache();
+```
 ## Compression
 
+`Carrot Cache` supports server-side data compression, which is disabled by default. The compression algorithm used is `Zstandard`, with dictionary mode enabled. This approach is particularly efficient at compressing small to medium-sized objects, ranging from tens to hundreds of bytes, and offers significant advantages over client-side compression. In multiple benchmarks, we found that `Carrot Cache` compression is, on average, between **2 and 5.4 times** more efficient than client-side compression. This efficiency not only reduces storage requirements but also improves cache performance by minimizing the amount of data that needs to be read from or written to the disk. For detailed benchmark results, you can refer to our findings [here](https://github.com/carrotdata/memcarrot). By default, `Carrot Cache` uses keys to train its internal dictionary, but this feature can be disabled through the cache configuration. Disabling this can be beneficial when keys are randomized and not easily compressible.
+
+### Configuration <a name="Compression"></a>
+
+- **Config file**
+
+```bash
+############################
+# Compression configuration
+############################
+
+#
+# Cache compression enabled
+#
+compression.enabled=true
+
+#
+# Compression block size
+#
+compression.block.size=4096
+
+#
+# Compression dictionary size. 
+#
+compression.dictionary.size=65536
+
+#
+# Compression level (0-22 for ZSTD), default is 3.
+# You can try negative levels as well, such as -1
+#
+compression.level=3
+
+#
+# Compression dictionary enabled
+#
+compression.dictionary.enabled=true
+
+#
+# Train dictionary on keys as well?
+#
+compression.keys.enabled=false
+```
+
+- **Java API**
+
+```java
+Builder b = new Builder("L1");
+b.withCacheCompressionEnabled(true).
+b.withCacheCompressionBlockSize(4096).
+b.withCacheCompressionDictionarySize(1_000_000).
+b.withCacheCompressionLevel(-1).
+b.withCacheCompressionDictionaryEnabled(true).
+b.withCacheCompressionKeysEnabled(false)
+
+// Set more configuration
+...
+Cache c = b.buildMemoryCache();
+```
+
 ## True Data Tiering <a name="TrueDataTiering"></a>
+
+
 
 
 
