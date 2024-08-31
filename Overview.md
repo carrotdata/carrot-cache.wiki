@@ -422,6 +422,32 @@ Cache c = b.buildDiskCache();
 
 ## Throughput controller <a name="TputController"></a>
 
+Interface: [`com.carrotdata.cache.controllers.ThroughputController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/ThroughputController.java)
+
+The goal of this controller is to manage the write speed to an SSD-based cache. It achieves this by sending commands to the `AdmissionController` and `Scavenger`. When the current write throughput exceeds the maximum level set by the `write.avg.rate.limit` configuration, the throughput controller attempts to reduce it by requesting the other two controllers to adjust their parameters accordingly. A basic implementation is available: [`BaseThroughputController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/BaseThroughputController.java). 
+
+> **Note:** This feature is EXPERIMENTAL and currently not recommended for use.
+
+### Configuration <a name="TCConf"></a>
+
+- **Config file**
+
+```bash
+#
+# Class name for cache throughput controller implementation (no default)
+#
+throughput.controller.impl=com.carrotdata.cache.controllers.BaseThroughputController
+```
+
+- **Java API**
+```java
+Builder b = new Builder("L2");
+b.withThroughputController(com.carrotdata.cache.controllers.BaseThroughputController.class.getName())
+// Set more configuration
+...
+Cache c = b.buildDiskCache();
+```
+
 ## Scavenger - garbage collector  <a name="Scavenger"></a>
 
 ## Persistence
