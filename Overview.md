@@ -544,13 +544,21 @@ Cache c = b.buildDiskCache();
 ## Scavenger - garbage collector  <a name="Scavenger"></a>
 Class: [`com.carrotdata.cache.Scavenger`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/Scavenger.java)
 
-The `Scavenger` acts as the Garbage Collector of the system, responsible for disposing of deleted, expired, obsolete, and unpopular objects from the cache. By default, `Scavenger` is activated when the overall memory usage of the cache exceeds a predefined threshold. However, if the so-called `vacuum mode` is activated, `Scavenger` will run periodically, attempting to clean the cache even if its size has not yet reached the threshold. This proactive approach helps maintain optimal cache performance by preventing the accumulation of unnecessary data. The periodic clean-up can be particularly beneficial in scenarios where cache turnover is high, ensuring that only relevant data occupies memory.
+The `Scavenger` acts as the Garbage Collector of the system, responsible for disposing of deleted, expired, obsolete, and unpopular objects from the cache. By default, `Scavenger` is activated when the overall memory usage of the cache exceeds a predefined threshold. However, if the so-called `vacuum mode` is activated, `Scavenger` will run periodically, attempting to clean the cache even if its size has not yet reached the threshold. This proactive approach helps maintain optimal cache performance by preventing the accumulation of unnecessary data. The periodic clean-up can be particularly beneficial in scenarios where cache turnover is high, ensuring that only relevant data occupies memory. `Scavenger` employs a component called the [`RecyclingSelector`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/RecyclingSelector.java) to identify the best data segment candidates for garbage collection. `Carrot Cache` provides two implementations of these selectors: the [`MinAliveRecyclingSelector`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/MinAliveRecyclingSelector.java) (default) and the [`LRC - Least Recently Used RecyclingSelector`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/LRCRecyclingSelector.java). The `MinAliveRecyclingSelector` selects data segments based on the count of active objects within them, giving priority to segments with the fewest active objects, making them more likely to be processed for garbage collection. On the other hand, the `LRC` selector simply chooses the oldest data segment for garbage collection, regardless of the number of active objects. When object expiration is enabled through the corresponding `IndexFormat` implementation, the `MinAliveRecyclingSelector` is generally the preferable choice, as it more effectively targets segments with the least valuable data, optimizing cache performance. This approach helps ensure that the cache remains efficient and responsive, particularly in environments where data turnover is high.
 
 ### Configuration <a name="ConfScavenger"></a>
 
 - **Config file**
 
 ```bash
+#
+# Class name for cache recycling controller implementation (used by Scavenger). Default implementation
+# chooses data segments based on its proportion of an active objects - 
+# those with the smallest ones come first. Another good option - 
+# com.carrotdata.cache.controllers.LRCRecyclingSelector - Least Recently Created
+#
+recycling.selector.impl=com.carrotdata.cache.controllers.MinAliveRecyclingSelector
+
 # 
 # When to start GC (garbage collection) - size of the cache as a fraction of the maximum cache size 
 #
@@ -600,6 +608,7 @@ active.dataset.ratio.min=0.9
 ```java
 Builder b = new Builder("L2");
 
+b.withRecyclingSelector(com.carrotdata.cache.controllers.MinAliveRecyclingSelector.class.getName()).
 b.withScavengerStartMemoryRatio(0.99).
 b.withScavengerStopMemoryRatio(0.9).
 b.withScavengerNumberOfThreads(2).
