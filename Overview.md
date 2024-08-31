@@ -7,6 +7,8 @@
 5. [Memory Index](#MemoryIndex)
 6. [Eviction Policy](#Eviction)
 7. [Index Format](#IndexFormat)
+8. [Data Segments](#DataSegments)
+9. [Admission Controller](#AdmissionController)
 8. [Promotion controller](#PromotionController)
 9. [Throughput controller](#TputController)
 10. [Data readers and writers](#DataReaderWriters)
@@ -87,6 +89,36 @@ Cache c = b.buildDiskCache();
 
 Interface: [`com.carrotdata.cache.index.IndexFormat`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/index/IndexFormat.java).
 
+
+`IndexFormat` is a pluggable component, with several formats available out of the box. You can explore these in the [`com.carrotdata.cache.index`](https://github.com/carrotdata/carrot-cache/tree/main/src/main/java/com/carrotdata/cache/index) package. For each cached object, `IndexFormat` allocates memory (8 to 20 bytes, depending on the format type) to store the following: Data Segment ID (2 bytes), location offset (4 bytes), size (optional), object’s key hash (ranging from 2 to 8 bytes), and expiration time (2 bytes). Despite being only 2 bytes, the clever design allows tracking expiration times between 1 second and approximately 500 hours, with high accuracy (< 0.01%).
+
+We recommend using the [`SubCompactBaseNoSizeWithExpireIndexFormat`](https://github.com/carrotdata/carrot-cache/tree/main/src/main/java/com/carrotdata/cache/index/SubCompactBaseNoSizeWithExpireIndexFormat.java). This format uses only 12 bytes per cached object, including expiration support, and offers good protection against hash collisions.
+
+### Configuration <a name="DataSegmentsConf"></a>
+
+- **Config file**
+```bash
+#####################    Plug-able API     
+#
+# Class name for main queue index format implementation
+# BaseIndexFormat costs 20 bytes of RAM per object
+# There are several formats to choose from whose RAM overhead ranges between 6 and 20 bytes
+#
+index.format.impl=com.carrotdata.cache.index.BaseIndexFormat
+# For cache 'L1' overrides default value
+L1.index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
+
+```
+
+- **Java API**
+```java
+Builder b = new Builder("L1");
+b.withMainQueueIndexFormat()
+// Set more configuration
+...
+Cache c = b.buildMemoryCache(com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat.class.getName());
+```
+
 ## Data segments <a name="DataSegments"></a>
 
 Data segments are the storage locations for cached objects, and they can be located either in memory or on disk. The size of a data segment is configurable, making it one of the few parameters you may need to adjust based on your caching needs. The maximum size for a data segment is 2GB, with the default size set at 4MB. The size of a data segment essentially determines the maximum object size that the cache can store. For more detailed information, please refer to the [Configuration Guide](https://github.com/carrotdata/carrot-cache/wiki/Configuration-guide).
@@ -124,7 +156,7 @@ Admission controller decides which object is worth admitting to a cache. It is d
 
 [`AQBasedAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/AQBasedAdmissionController.java) - provides waiting queue, where incoming object's fingerprints (8 bytes) are stored. If new object fingerprint is already in this queue its fingerprint is deleted from a queue and object is admitted to a cache, otherwise controller calculate its fingerprint (key's 8 - bytes hash) and puts it into a waiting queue. Queue is FIFO. `ThrougputController` if defined, will control `AdmissionController` to minimize overall cache write rate (again, this is especially helpful for disk-based caches)
 
-### Configuration <a name="ACConf"></a>
+### Configuration <a name="ACConf1"></a>
 
 - **Config file**
 
@@ -163,7 +195,124 @@ b.withAdmissionController(com.carrotdata.cache.controllers.AQBasedAdmissionContr
 Cache c = b.buildDiskCache();
 ```
  
-[`ExpirationAwareAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/ExpirationAwareAdmissionController.java) - provides waiting queue, where incoming object's fingerprints (8 bytes) are stored. If new object fingerprint is already in this queue its fingerprint is deleted from a queue and object is admitted to a cache, otherwise controller calculate its fingerprint (key's 8 - bytes hash) and puts it into a waiting queue. Queue is FIFO.
+[`ExpirationAwareAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/ExpirationAwareAdmissionController.java) - 
+This controller admits every object but adjusts its rank based on the object's TTL (Time-to-Live). Incoming objects are grouped by their TTL and stored together in the same data segments, sharing the same rank. This approach is beneficial during garbage collection, as each data segment contains objects with similar TTLs, meaning they expire around the same time. As a result, entire data segments can be discarded based solely on their maximum expiration time.
+
+### Configuration <a name="ACConf2"></a>
+
+- **Config file**
+
+```bash
+#
+# Class name for cache admission controller implementation (no default)
+#
+admission.controller.impl=com.carrotdata.cache.controllers.ExpirationAwareAdmissionController
+
+#
+# Number of popularity ranks (or bins to insert incoming writes to)
+#
+popularity.number.ranks=8
+
+#
+# For expiration based admission controller - minimum expiration time supported in seconds
+# Objects with TTL less or equals to this value will have the lowest rank - 0
+expire.bin.value.start=60
+  
+#
+# For expiration  based admission controller - bin value multiplier (real number)
+# Every next rank will have maximum TTL equals to value(`expire.multiplier.value`) * TTL(n-1),
+# where TTL(n-1) is the maximum TTL of rank (n-1)
+# Example:
+# number of popularity ranks = 8
+# rank 0 = 1m (1 minute), rank 1 = 2m, rank 2 = 4m, rank 3 = 8m, rank 4 = 16m, rank 5 = 32m, rank 6 = 64m, rank 7 = 128m
+# If object's TTL = 15 m it will assigned rank 4 (8 - 16 range)
+# All objects with TTL <= 1m will be assigned rank 0
+# All objects with TTL >= 128m will be assigned rank 7
+#
+expire.multiplier.value=2
+
+```
+
+- **Java API**
+```java
+Builder b = new Builder("L1");
+b.withAdmissionController(com.carrotdata.cache.controllers.ExpirationAwareAdmissionController.class.getName()).
+.withExpireStartBinValue(120)
+.withExpireBinMultiplier(1.5)
+.withNumberOfPopularityRanks(10)
+
+// Set more configuration
+...
+Cache c = b.buildMemoryCache();
+```
+
+[`AQBasedExpirationAwareAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/AQBasedExpirationAwareAdmissionController.java) - 
+This controller combines features of `AQBasedAdmissionController` and `ExpirationAwareAdmissionController` and can be recommended for disk-based caches.
+
+### Configuration <a name="ACConf3"></a>
+
+- **Config file**
+
+```bash
+#
+# Class name for cache admission controller implementation (no default)
+#
+L2.admission.controller.impl=com.carrotdata.cache.controllers.AQBasedExpirationAwareAdmissionController
+#
+# Admission Queue start size in fraction of a full cache size
+#
+L2.admission.queue.size.ratio.start=0.5
+
+# 
+# Admission Queue minimum size in fraction of a full cache size
+#
+L2.admission.queue.size.ratio.min=0.1
+
+# 
+# Admission Queue maximum size in fraction of a full cache size
+#
+L2.admission.queue.size.ratio.max=0.5
+#
+# Number of popularity ranks (or bins to insert incoming writes to)
+#
+L2.popularity.number.ranks=8
+
+#
+# For expiration based admission controller - minimum expiration time supported in seconds
+# Objects with TTL less or equals to this value will have the lowest rank - 0
+L2.expire.bin.value.start=60
+  
+#
+# For expiration  based admission controller - bin value multiplier (real number)
+# Every next rank will have maximum TTL equals to value(`expire.multiplier.value`) * TTL(n-1),
+# where TTL(n-1) is the maximum TTL of rank (n-1)
+# Example:
+# number of popularity ranks = 8
+# rank 0 = 1m (1 minute), rank 1 = 2m, rank 2 = 4m, rank 3 = 8m, rank 4 = 16m, rank 5 = 32m, rank 6 = 64m, rank 7 = 128m
+# If object's TTL = 15 m it will assigned rank 4 (8 - 16 range)
+# All objects with TTL <= 1m will be assigned rank 0
+# All objects with TTL >= 128m will be assigned rank 7
+#
+L2.expire.multiplier.value=2
+
+```
+
+- **Java API**
+```java
+Builder b = new Builder("L2");
+b.withAdmissionController(com.carrotdata.cache.controllers.ExpirationAwareAdmissionController.class.getName()).
+.withExpireStartBinValue(120)
+.withExpireBinMultiplier(1.5)
+.withNumberOfPopularityRanks(10)
+.withAdmissionQueueMinSizeRatio(0.1)
+.withAdmissionQueueMaxSizeRatio(0.5)
+.withAdmissionQueueStartSizeRatio(0.5)
+
+// Set more configuration
+...
+Cache c = b.buildDiskCache();
+``` 
+
 
 ## Promotion controller <a name="PromotionController"></a>
 
