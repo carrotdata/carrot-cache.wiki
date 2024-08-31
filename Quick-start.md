@@ -4,6 +4,8 @@
 
 ```java
 import com.carrotdata.cache.*;
+import com.carrotdata.cache.controllers.*;
+import com.carrotdata.cache.index.*;
 
 protected Cache createInMemoryCache(String cacheName) throws IOException {
     // Data directory is needed even for in-memory cache; this is where 
@@ -31,6 +33,8 @@ protected Cache createInMemoryCache(String cacheName) throws IOException {
 
 ```java
 import com.carrotdata.cache.*;
+import com.carrotdata.cache.controllers.*;
+import com.carrotdata.cache.index.*;
 
 protected Cache createDiskCache(String cacheName) throws IOException {
     Path dataDirPath = Files.createTempDirectory(null);
@@ -64,6 +68,8 @@ protected Cache createHybridCache(String ramCacheName, String diskCacheName) thr
 
 ```java
 import com.carrotdata.cache.*;
+import com.carrotdata.cache.controllers.*;
+import com.carrotdata.cache.index.*;
 
 protected Cache createInMemoryCompressedCache(String cacheName) throws IOException {
     // Data directory is needed even for in-memory cache; this is where 
