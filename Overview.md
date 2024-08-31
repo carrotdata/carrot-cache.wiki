@@ -4,18 +4,18 @@
 2. [High Level Architecture](#Architecture)
 3. [Cache](#Cache)
 4. [IOEngine](#IOEngine)
-5. [Memory Index](#MemoryIndex)
-6. [Eviction Policy](#Eviction)
-7. [Index Format](#IndexFormat)
-8. [Data Segments](#DataSegments)
-9. [Admission Controller](#AdmissionController)
-8. [Promotion controller](#PromotionController)
-9. [Throughput controller](#TputController)
-10. [Data readers and writers](#DataReaderWriters)
-11. [Scavenger - garbage collector](#Scavenger)
-12. [Persistence](#Persistence)
-13. [Compression](#Compression)
-14. [True Data Tiering](#TrueDataTiering)
+5. [Data readers and writers](#DataReaderWriters)
+6. [Memory Index](#MemoryIndex)
+7. [Eviction Policy](#Eviction)
+8. [Index Format](#IndexFormat)
+9. [Data Segments](#DataSegments)
+10. [Admission Controller](#AdmissionController)
+11. [Promotion controller](#PromotionController)
+12. [Throughput controller](#TputController)
+13. [Scavenger - garbage collector](#Scavenger)
+14. [Persistence](#Persistence)
+15. [Compression](#Compression)
+16. [True Data Tiering](#TrueDataTiering)
 
 ## Introduction
 The Carrot Cache (CC) project is dedicated to revolutionizing data caching by offering a flexible framework that allows users to build custom caching solutions with ease. At its core, CC is a 100% Java-based solution that leverages off-heap memory to significantly reduce the impact on Java garbage collection (GC), ensuring optimal performance even under heavy loads. 
@@ -47,6 +47,35 @@ Class: [`com.carrotdata.cache.io.IOEngine`](https://github.com/carrotdata/carrot
 [`IOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/IOEngine.java) manages data access operations such as reading and writing. The actual read and write processes are handled by [`DataReader`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/DataReader.java) and [`DataWriter`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/DataWriter.java), respectively. These components are pluggable, allowing for custom implementations to support functionalities like data compression/decompression and encryption.
 
 `Carrot Cache` offers two `IOEngine` implementations: [`OffheapIOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/OffheapIOEngine.java) for memory-based caches and [`FileIOEngine`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/FileIOEngine.java) for disk-based caches.
+
+## Data readers and writers <a name="DataReaderWriters"></a>
+Interface: [`com.carrotdata.cache.io.DataReader`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/DataReader.java)
+Interface: [`com.carrotdata.cache.io.DataWriter`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/DataWriter.java)
+
+Carrot Cache offers several implementations of readers and writers for both compressed and uncompressed caches. Typically, you do not need to configure these manually. By default, compression is disabled, and the following set of readers and writers is used: [`BaseMemoryDataReader`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/BaseMemoryDataReader.java), [`BaseFileDataReader`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/BaseFileDataReader.java), and [`BaseDataWriter`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/io/BaseDataWriter.java).
+
+When compression is enabled, their compression-aware counterparts are activated: [`CompressedBlockMemoryDataReader`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/io/CompressedBlockMemoryDataReader.java), [`CompressedBlockFileDataReader`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/io/CompressedBlockFileDataReader.java), and [`CompressedBlockBatchDataWriter`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/carrot-cache/io/CompressedBlockBatchDataWriter.java). 
+
+The abstraction of readers and writers allows for the addition of new functionalities to the existing solution, such as encryption support. The only configuration option you will likely need to adjust is the block size when compression is enabled, as it operates on a block-based system.
+
+### Configuration <a name="ReaderWriterConf"></a>
+
+- **Config file**
+```bash
+# For all caches
+block.writer.block.size=4096
+# This overrides the write block size for cache with a logical name 'L1' 
+L1.block.writer.block.size=8192
+```
+
+- **Java API**
+```java
+Builder b = new Builder("L1");
+b.withBlockWriterBlockSize(8192)
+// Set more configuration
+...
+Cache c = b.buildMemoryCache();
+```
 
 ## Memory Index <a name="MemoryIndex"></a>
 
@@ -316,9 +345,82 @@ Cache c = b.buildDiskCache();
 
 ## Promotion controller <a name="PromotionController"></a>
 
-## Throughput controller <a name="TputController"></a>
+Interface: [`com.carrotdata.cache.controllers.PromotionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/PromotionController.java). 
 
-## Data readers and writers <a name="DataReaderWriters"></a>
+The promotion controller determines whether an object that is accessed in a victim cache should be promoted to a parent cache. In a multi-level cache configuration, there is a parent-child (victim) relationship. When an object is accessed in the child (victim) cache and a promotion controller is present, it is up to the controller to decide whether the object should be promoted to the parent cache.
+
+By default, there are no promotion controllers enabled. However, a basic logic is applied to make this decision: an object will be promoted to the parent cache only if its popularity in the victim cache exceeds a certain threshold (e.g., above the 90th percentile, or a 0.9 threshold). This popularity threshold is configurable.
+
+**Configuration file:**
+
+```bash
+#
+# Promote item from victim cache on hit. 
+# This setting controls whether we allow objects to be inserted from a victim 
+# back to a parent cache
+#  
+#victim.promotion.on.hit=true
+
+#
+# Victim cache promotion popularity threshold. Only objects which popularity is above 90%
+# will be promoted back to a parent cache
+#victim.promotion.threshold=0.9
+```
+
+**Java API:**
+
+```java
+Builder b = new Builder("L1");
+b.withVictimCachePromoteOnHit(true).
+.withVictimCachePromotionThreshold(0.95)
+
+// Set more configuration
+...
+Cache c = b.buildMemoryCache();
+```
+
+Carrot Cache provides one implementation for `PromotionController` - [`AQBasedPromotionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/PromotionController.java), which is identical twin of a   `AQBasedAdmissionController` and has similar implementation and configuration option.
+
+### Configuration <a name="PCConf"></a>
+
+- **Config file**
+
+```bash
+#
+# Class name for cache promotion controller implementation (no default)
+#
+promotion.controller.impl=com.carrotdata.cache.controllers.AQBasedPromotionController
+
+#
+# Promotion Queue start size in fraction of a full cache size
+#
+promotion.queue.size.ratio.start=0.5
+
+# 
+# Promotion Queue minimum size in fraction of a full cache size
+#
+promotion.queue.size.ratio.min=0.1
+
+# 
+# Promotion Queue maximum size in fraction of a full cache size
+#
+promotion.queue.size.ratio.max=0.5
+```
+
+- **Java API**
+```java
+Builder b = new Builder("L2");
+b.withPromotionController(com.carrotdata.cache.controllers.AQBasedPromotionController.class.getName()).
+.withPromotionQueueMinSizeRatio(0.1)
+.withPromotionQueueMaxSizeRatio(0.5)
+.withPromotionQueueStartSizeRatio(0.5)
+
+// Set more configuration
+...
+Cache c = b.buildDiskCache();
+```
+
+## Throughput controller <a name="TputController"></a>
 
 ## Scavenger - garbage collector  <a name="Scavenger"></a>
 
