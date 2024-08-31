@@ -615,7 +615,7 @@ Cache c = b.buildDiskCache();
 
 ## Persistence
 
-Cache content can be saved to disk during shutdown and restored when the cache starts up. This feature ensures that cached data is preserved across restarts, reducing the need to repopulate the cache from scratch. By default, cache persistence is disabled, but it can be enabled through configuration settings to meet specific use cases where data retention is important. Enabling persistence can be particularly useful in scenarios where cache warm-up times need to be minimized, ensuring faster access to frequently used data right from the start.
+Cache content can be saved to disk during shutdown and restored when the cache starts up. This feature ensures that cached data is preserved across restarts, reducing the need to repopulate the cache from scratch. By default, cache persistence is disabled, but it can be enabled through configuration settings to meet specific use cases where data retention is important. Enabling persistence can be particularly useful in scenarios where cache warm-up times need to be minimized, ensuring faster access to frequently used data right from the start. Data saving and loading are very fast, dependent only on available disk I/O throughput (GBs per second).
 
 ### Configuration <a name="ConfPersistence"></a>
 
@@ -645,7 +645,7 @@ Cache c = b.buildMemoryCache();
 ```
 ## Compression
 
-`Carrot Cache` supports server-side data compression, which is disabled by default. The compression algorithm used is `Zstandard`, with dictionary mode enabled. This approach is particularly efficient at compressing small to medium-sized objects, ranging from tens to hundreds of bytes, and offers significant advantages over client-side compression. In multiple benchmarks, we found that `Carrot Cache` compression is, on average, between **2 and 5.4 times** more efficient than client-side compression. This efficiency not only reduces storage requirements but also improves cache performance by minimizing the amount of data that needs to be read from or written to the disk. For detailed benchmark results, you can refer to our findings [here](https://github.com/carrotdata/memcarrot). By default, `Carrot Cache` uses keys to train its internal dictionary, but this feature can be disabled through the cache configuration. Disabling this can be beneficial when keys are randomized and not easily compressible.
+`Carrot Cache` supports server-side data compression, which is disabled by default. The compression algorithm used is `Zstandard`, with dictionary mode enabled. This approach is particularly efficient at compressing small to medium-sized objects, ranging from tens to hundreds of bytes, and offers significant advantages over client-side compression. In multiple benchmarks, we found that `Carrot Cache` compression is, on average, between **2 and 5.4 times** more efficient than client-side compression. This efficiency not only reduces storage requirements but also improves cache performance by minimizing the amount of data that needs to be read from or written to the disk. For detailed benchmark results, you can refer to our findings [here](https://github.com/carrotdata/memcarrot). By default, `Carrot Cache` uses keys to train its internal dictionary, but this feature can be disabled through the cache configuration. Disabling this can be beneficial when keys are randomized and not easily compressible. 
 
 ### Configuration <a name="Compression"></a>
 
@@ -705,6 +705,10 @@ Cache c = b.buildMemoryCache();
 ```
 
 ## True Data Tiering <a name="TrueDataTiering"></a>
+
+`Carrot Cache` supports `True Data Tiering`, which distinguishes it from the simpler `Data Tiering` found in some other cache implementations, such as `Redis Enterprise` or `Memcached extstore`. `Data Tiering` refers to the ability to support multi-level cache configurations, with RAM serving as L1 and SSD as L2. The key difference between `True Data Tiering` and standard `Data Tiering` lies in how `Carrot Cache` handles disk-based caches: it stores both keys and values on disk, without keeping keys in memory. This approach results in an exceptionally low RAM overhead— as little as 10 bytes per cached object on SSD.
+
+This efficiency allows `Carrot Cache` to store virtually any object on disk, regardless of its size, making it an ideal solution for applications with large datasets. In contrast, competitors often require significantly more RAM, with overheads of 100+ bytes per cached object, which can limit their ability to handle large-scale, disk-based caching efficiently.
 
 
 
