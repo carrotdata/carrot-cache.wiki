@@ -359,12 +359,12 @@ By default, there are no promotion controllers enabled. However, a basic logic i
 # This setting controls whether we allow objects to be inserted from a victim 
 # back to a parent cache
 #  
-#victim.promotion.on.hit=true
+victim.promotion.on.hit=true
 
 #
 # Victim cache promotion popularity threshold. Only objects which popularity is above 90%
 # will be promoted back to a parent cache
-#victim.promotion.threshold=0.9
+victim.promotion.threshold=0.9
 ```
 
 **Java API:**
