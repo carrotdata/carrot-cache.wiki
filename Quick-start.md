@@ -97,3 +97,72 @@ protected Cache createTandemCache(String ramCacheName, String ramCompressedCache
     return ramCache;
 }
 ```
+
+### Create cache using cache configuration file
+
+The code below demonstrates a generic method for creating caches, including multi-level configurations, from a supplied configuration file. This approach allows you to easily define and manage cache settings, enabling flexible customization to suit various application requirements. By leveraging a configuration file, you can efficiently set up complex cache structures without hardcoding parameters, ensuring that your cache setup remains adaptable and scalable as your needs evolve.
+
+```java
+import com.carrotdata.cache.*;
+
+protected Cache createCacheFromConfigFile(String pathToFile) throws IOException {
+  // Load configuration from a file
+  CacheConfig conf = CacheConfig.getInstance(pathToFile);
+  String[] cacheNames = conf.getCacheNames();
+  Cache cache = null, mainCache = null;
+  for (String name : cacheNames) {
+    Cache c = new Cache(name);
+    if (mainCache == null) {
+      mainCache = c;
+    }
+    if (cache != null) {
+      cache.setVictimCache(c);
+    }
+    cache = c;
+  }
+  return mainCache;
+}
+
+```
+
+### Load cache from a disk
+
+The code below demonstrates a generic method for loading caches from a saved snapshot on disk. This approach ensures that your cache can be quickly restored to its previous state, minimizing downtime and eliminating the need to rebuild the cache from scratch. By leveraging saved snapshots, you can preserve important cached data across sessions, enhancing both the reliability and performance of your application.
+
+```java
+import com.carrotdata.cache.*;
+
+protected Cache loadCache(String pathToFile) throws IOException {
+  // Load configuration from a file
+  CacheConfig conf = CacheConfig.getInstance(pathToFile);
+  String[] cacheNames = conf.getCacheNames();
+  if (cacheNames == null || cacheNames.length == 0) {
+    throw new IOException("No cache(s) were defined in the configuration file");
+  }
+  String mainCache = cacheNames[0];
+  Cache c = null;
+  if (conf.isSaveOnShutdown(mainCache)) {        
+    for (int i = 0; i < cacheNames.length; i++) {
+      Cache cc = Cache.loadCache(cacheNames[i]);
+      if (cc == null) {
+        LOG.error("Failed to load cache '{}', will initialize cache from configuration file instead.", cacheNames[i]);
+        cache = null;
+        // TODO: dispose?
+        break;
+      }
+      if (c != null) {
+        c.setVictimCache(cc);
+      } else {
+        cache = cc;
+      }
+      c = cc;
+    }
+  }
+
+  if (cache == null) {
+    // Nothing to load, so create new ones
+    return createCacheFromConfigFile(pathToFile);
+  }
+}
+
+```
