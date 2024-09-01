@@ -473,7 +473,7 @@ b.withVictimCachePromoteOnHit(true).
 Cache c = b.buildMemoryCache();
 ```
 
-Carrot Cache provides one implementation for `PromotionController` - [`AQBasedPromotionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/AQBasedPromotionController.java), which is identical twin of a   `AQBasedAdmissionController`(https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/AQBasedAdmissionController.java) and has similar implementation and configuration options.
+Carrot Cache provides one implementation for `PromotionController` - [`AQBasedPromotionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/AQBasedPromotionController.java), which is identical twin of a   [`AQBasedAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/AQBasedAdmissionController.java) and has similar implementation and configuration options.
 
 ### Configuration <a name="PCConf"></a>
 
