@@ -34,6 +34,9 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`admission.controller.impl` | NULL | `.withAdmissionController(...)` | Class name for the cache admission controller implementation (no default) |
 |`promotion.controller.impl` | NULL | `.withPromotionController(...)` | Class name for the cache promotion controller implementation (no default) |
 |`recycling.selector.impl` | `com.carrotdata.cache.controllers.MinAliveRecyclingSelector` | `.withRecyclingSelector(...)` | Class name for cache recycling controller implementation (used by Scavenger). Default implementation chooses data segments based on their proportion of an active objects - those with the smallest ones come first. Another good option - LRCRecyclingSelector - Least Recently Created |
-|`data.writer.impl` | `com.carrotdata.cache.io.BaseDataWriter` | `.withDataWriter(...)`| Cache IoEngine data writer implementation class name |
+|`data.writer.impl` | `com.carrotdata.cache.io.BaseDataWriter` | `.withDataWriter(...)`| Cache IoEngine data writer implementation class name (you can try `com.carrotdata.cache.io.BaseBatchDataWriter` - performance version of the `com.carrotdata.cache.io.BaseDataWriter`|
 |`memory.data.reader.impl` | `com.carrotdata.cache.io.BaseMemoryDataReader` |`.withMemoryDataReader(...)` | Class name for the cache data reader implementation (Memory)|
 |`file.data.reader.impl` | `com.carrotdata.cache.io.BaseFileDataReader` |`.withFileDataReader(...)` | Class name for the cache data reader implementation (File)|
+|`block.writer.block.size=4096`| 4096 | `.withBlockWriterBlockSize(...)`| Block writer block size - used by `BaseBatchDataWriter`, performance version of `com.carrotdata.cache.io.BaseDataWriter`| 
+|`expire.support.impl`| `com.carrotdata.cache.expire.ExpireSupportSecondsMinutes`| `.withExpireSupport(...)`| Cache expiration support implementation supports range 1 sec - ~ 16,384 (2^14) min, which is 273 h. Another option - `com.carrotdata.cache.expire.ExpireSupportSecondsMinutesHours`, which supports range 1s - ~ 8K hours (2^13)|
+
