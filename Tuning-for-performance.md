@@ -72,3 +72,22 @@ b.withScavengerNumberOfThreads(4).
 
 Cache c = b.buildDiskCache();
 ```
+
+## Thread Local Storage usage
+
+By default, `Carrot Cache` enables thread-local storage support, which helps improve overall performance by reducing contention and overhead. This optimization is particularly effective if your application uses fixed or limited thread pools. However, if your application does not utilize thread pooling and instead creates new threads on demand, you will need to disable this configuration option. Failing to do so could lead to inefficiencies, as the benefits of thread-local storage diminish when threads are frequently created and destroyed.
+
+```bash
+cache.names=L1
+cache.types=memory
+L1.tls.supported=false
+
+```
+
+```java
+
+Builder b = new Builder("L1");
+ b.withTLSSupported(false);
+
+Cache c = b.buildMemoryCache();
+```
