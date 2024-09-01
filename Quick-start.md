@@ -125,7 +125,7 @@ protected Cache createCacheFromConfigFile(String pathToFile) throws IOException 
 
 ```
 
-### Load cache from a disk
+### Load cache from a disk with a configuration file
 
 The code below demonstrates a generic method for loading caches from a saved snapshot on disk. This approach ensures that your cache can be quickly restored to its previous state, minimizing downtime and eliminating the need to rebuild the cache from scratch. By leveraging saved snapshots, you can preserve important cached data across sessions, enhancing both the reliability and performance of your application.
 
@@ -163,6 +163,46 @@ protected Cache loadCache(String pathToFile) throws IOException {
     // Nothing to load, so create new ones
     return createCacheFromConfigFile(pathToFile);
   }
+}
+
+```
+
+### Load cache from a disk (programmatically)
+
+The code below demonstrates a generic method for loading caches from a saved snapshot on disk without relying on a configuration file, allowing the cache to be created purely programmatically. This approach is useful when flexibility and dynamic cache creation are required, as it enables you to restore the cache state directly in your code. By bypassing the need for a configuration file, you can tailor the cache initialization process to specific runtime conditions or application logic, ensuring a seamless and efficient recovery of cached data.
+
+```java
+import com.carrotdata.cache.*;
+
+protected Cache loadOrCreateMemoryCache(String cacheName) throws IOException {
+  Cache cache = null;
+  if (conf.isSaveOnShutdown(mainCache)) {        
+      cache = Cache.loadCache(cacheNames[i]);
+  }
+  if (cache == null) {
+    // Nothing to load, so create new ones
+    return createInMemoryCache(cacheName);
+  }
+}
+
+protected Cache loadOrCreateDiskCache(String cacheName) throws IOException {
+  Cache cache = null;
+  if (conf.isSaveOnShutdown(mainCache)) {        
+      cache = Cache.loadCache(cacheNames[i]);
+  }
+  if (cache == null) {
+    // Nothing to load, so create new ones
+    return createDiskCache(cacheName);
+  }
+}
+
+protected Cache createCache() throws IOException {
+  String mainCacheName = "L1Cache";
+  String diskCacheName = "L2Cache";
+  Cache mainCache = loadOrCreateMemoryCache(mainCacheName);
+  Cache diskCache  = loadOrCreateDiskCache(diskCacheName);
+  mainCache.setVictimCache(diskCache);
+  return mainCache;
 }
 
 ```
