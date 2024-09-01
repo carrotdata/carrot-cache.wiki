@@ -7,7 +7,7 @@
 5. [Create cache using cache configuration file](#CreateCacheConfig)
 6. [Load cache from a disk with a configuration file](#LoadCache)
 7. [Load cache from a disk (programmatically)](#LoadCacheAPI)
-
+8. [Usage example](#Usage)
 
 ### Create In-Memory Cache  <a name="CreateMemoryCache"></a>
 
@@ -214,4 +214,41 @@ protected Cache createCache() throws IOException {
   return mainCache;
 }
 
+```
+
+### Usage example <a name="Usage"></a>
+
+```java
+
+```
+
+> Note: Carrot Cache, by default, disables both: compression and expiration support. You have to enable them either through configuration file or programmatically.
+
+- **Config file**
+
+```bash
+cache.names=L1
+cache.types=memory
+
+# Enable compression for cache 'L1'
+L1.compression.enabled=true
+# Set index format which supports object's expiration
+L1.index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
+# Set optimized admission controller
+L1.admission.controller.impl=com.carrotcache.cache.controllers.ExpirationAwareAdmissionController
+```
+
+- **Java API**
+
+```java
+import com.carrotdata.cache.*;
+import com.carrotcache.cache.controllers.*;
+import com.carrotdata.cache.index.*;
+
+protected createCache() {
+   .withRecyclingSelector(MinAliveRecyclingSelector.class.getName())  // Specify recycling selector type
+   .withMainQueueIndexFormat(SubCompactBaseWithExpireIndexFormat.class.getName())  // This index format supports cache expiration 
+   .withAdmissionController(ExpirationAwareAdmissionController.class.getName());  // Specify cache admission controller
+
+}
 ```
