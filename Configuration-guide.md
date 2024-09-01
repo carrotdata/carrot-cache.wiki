@@ -13,3 +13,6 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`scavenger.ratio.stop`| 0.9 | `.withScavengerStopMemoryRatio(...)` | When to stop GC (garbage collection) - size of the cache as a fraction of the maximum cache size |  
 |`scavenger.dump.entry.below.min`| 0.1 | `.withScavengerDumpEntryBelowMin(...)` | Scavenger discards cached entry if its popularity is in this lower percentile - start value (minimum)|
 |`scavenger.dump.entry.below.max`| 0.5 | `.withScavengerDumpEntryBelowMin(...)` | Scavenger discards cached entry if its popularity is in this lower percentile - stop value (maximum)|
+|`scavenger.number.threads`| 1 | `.withScavengerNumberOfThreads(...)`|  Scavenger number of threads, increase this number if you have heavy writes |
+|`popularity.number.ranks`| 8 | `.withNumberOfPopularityRanks(...)`| Number of popularity ranks (or bins to insert incoming writes to) |
+|`active.dataset.ratio.min`| 0.9 | `.withMinimumActiveDatasetRatio(...)`| Minimum active data set ratio. When vacuum mode is on, this parameter controls the goal for a periodic vacuum process - minimum ratio of active to a total objects to keep |
