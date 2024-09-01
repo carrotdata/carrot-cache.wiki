@@ -29,4 +29,6 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`throughput.check.interval.sec`| 3600 | `.withThroughputCheckInterval(...)` | Cache write throughput check interval in seconds (EXPERIMENTAL)|
 |`throughput.tolerance.limit`| 0.05 | `.withThroughputToleranceLimit(...)` | Throughput controller tolerance limit (EXPERIMENTAL)|
 |`throughput.adjustment.steps`| 10 | `.withThrougputControllerNumberOfAdjustmentSteps(...)` | Throughput controller number of adjustment steps (EXPERIMENTAL)|
+|`index.format.impl`| `com.carrotdata.cache.index.BaseIndexFormat` | `.withMainQueueIndexFormat(...)` |  Class name for the index format implementation. `BaseIndexFormat` costs 20 bytes of RAM per object. There are several formats to choose from whose RAM overhead ranges between 6 and 20 bytes, including formats with object expiration support. |
+|`eviction.policy.impl`| `com.carrotdata.cache.eviction.SLRUEvictionPolicy`| `.withCacheEvictionPolicy(...)`| Class name for the cache eviction policy implementation |
 
