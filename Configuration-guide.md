@@ -31,4 +31,7 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`throughput.adjustment.steps`| 10 | `.withThrougputControllerNumberOfAdjustmentSteps(...)` | Throughput controller number of adjustment steps (EXPERIMENTAL)|
 |`index.format.impl`| `com.carrotdata.cache.index.BaseIndexFormat` | `.withMainQueueIndexFormat(...)` |  Class name for the index format implementation. `BaseIndexFormat` costs 20 bytes of RAM per object. There are several formats to choose from whose RAM overhead ranges between 6 and 20 bytes, including formats with object expiration support. |
 |`eviction.policy.impl`| `com.carrotdata.cache.eviction.SLRUEvictionPolicy`| `.withCacheEvictionPolicy(...)`| Class name for the cache eviction policy implementation |
-
+|`admission.controller.impl` | NULL | `.withAdmissionController(...)` | Class name for the cache admission controller implementation (no default) |
+|`promotion.controller.impl` | NULL | `.withPromotionController(...)` | Class name for the cache promotion controller implementation (no default) |
+|`recycling.selector.impl` | `com.carrotdata.cache.controllers.MinAliveRecyclingSelector` | `.withRecyclingSelector(...)` | Class name for cache recycling controller implementation (used by Scavenger). Default implementation chooses data segments based on their proportion of an active objects - those with the smallest ones come first. Another good option - LRCRecyclingSelector - Least Recently Created |
+|`data.writer.impl` | `com.carrotdata.cache.io.BaseDataWriter` | `.withDataWriter(...)`| Cache IoEngine data writer implementation class name |
