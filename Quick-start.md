@@ -250,6 +250,8 @@ cache.types=memory
 L1.compression.enabled=true
 # Set index format which supports object's expiration
 L1.index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
+# Set recycling selector to MinAlive
+L1.recycling.selector.impl=com.carrotdata.cache.controllers.MinAliveRecyclingSelector
 # Set optimized admission controller
 L1.admission.controller.impl=com.carrotcache.cache.controllers.ExpirationAwareAdmissionController
 ```
