@@ -25,5 +25,8 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`index.slots.power`| 16 | `.withStartIndexNumberOfSlotsPower(...)`| Initial size of the MemoryIndex hash table, i.e size= 2**valueOf('index.slots.power'). Default: 16 - 64K slots (2**16). To reduce objects collision probability keep this number close to the maximum for your application. Let us say, that you estimate for maximum number of objects in the cache is 100M. Your maximum size for the memory index hash table is 100M/200 = 0.5M and maximum value for this configuration option is log2(0.5M) ~ 20 |
 |`victim.promotion.on.hit`| TRUE | `.withVictimCachePromoteOnHit(...)` | Promote item from victim cache on hit. This setting controls whether we allow objects to be inserted from a victim back to a parent cache |
 |`victim.promotion.threshold`| 0.9 |`.withVictimCachePromotionThreshold(...)` | Victim cache promotion popularity threshold. Only objects which popularity is above 90% (default) will be promoted back to a parent cache | 
-|`throughput.controller.impl`| NULL | `.withThroughputController(...)` | Cache throughput controller implementation class name | 
-|`throughput.check.interval.sec`| 3600 | `.withThroughputCheckInterval(...)` | Cache write throughput check interval in seconds |
+|`throughput.controller.impl`| NULL | `.withThroughputController(...)` | Cache throughput controller implementation class name (EXPERIMENTAL)| 
+|`throughput.check.interval.sec`| 3600 | `.withThroughputCheckInterval(...)` | Cache write throughput check interval in seconds (EXPERIMENTAL)|
+|`throughput.tolerance.limit`| 0.05 | `.withThroughputToleranceLimit(...)` | Throughput controller tolerance limit (EXPERIMENTAL)|
+|`throughput.adjustment.steps`| 10 | `.withThrougputControllerNumberOfAdjustmentSteps(...)` | Throughput controller number of adjustment steps (EXPERIMENTAL)|
+
