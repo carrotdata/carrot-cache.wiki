@@ -1,4 +1,13 @@
-## Quick start
+# Table of contents
+
+1. [Create In-Memory Cache](#CreateMemoryCache)
+2. [Create Disk-Based Cache](#CreateDiskCache)
+3. [Create Hybrid Cache](#CreateHybridCache)
+4. [Create Tandem Cache](#CreateTandemCache)
+5. [Create cache using cache configuration file](#CreateCacheConfig)
+6. [Load cache from a disk with a configuration file](#LoadCache)
+7. [Load cache from a disk (programmatically)](#LoadCacheAPI)
+
 
 ### Create In-Memory Cache  <a name="CreateMemoryCache"></a>
 
