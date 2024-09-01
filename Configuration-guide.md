@@ -16,3 +16,9 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`scavenger.number.threads`| 1 | `.withScavengerNumberOfThreads(...)`|  Scavenger number of threads, increase this number if you have heavy writes |
 |`popularity.number.ranks`| 8 | `.withNumberOfPopularityRanks(...)`| Number of popularity ranks (or bins to insert incoming writes to) |
 |`active.dataset.ratio.min`| 0.9 | `.withMinimumActiveDatasetRatio(...)`| Minimum active data set ratio. When vacuum mode is on, this parameter controls the goal for a periodic vacuum process - minimum ratio of active to a total objects to keep |
+|`admission.queue.size.ratio.start` | 0.5 |`.withAdmissionQueueStartSizeRatio(...)`| Admission Queue start size in fraction of a full cache size|
+|`admission.queue.size.ratio.min` | 0.1 |`.withAdmissionQueueMinSizeRatio(...)`| Admission Queue minimum size in fraction of a full cache size|
+|`admission.queue.size.ratio.max` | 0.5 |`.withAdmissionQueueMaxSizeRatio(...)`| Admission Queue maximum size in fraction of a full cache size|
+|`promotion.queue.size.ratio.start` | 0.5 |`.withPromotionQueueStartSizeRatio(...)`| Promotion Queue start size in fraction of a full cache size|
+|`promotion.queue.size.ratio.min` | 0.1 |`.withPromotionQueueMinSizeRatio(...)`| Promotion Queue minimum size in fraction of a full cache size|
+|`promotion.queue.size.ratio.max` | 0.5 |`.withPromotionQueueMaxSizeRatio(...)`| Promotion Queue maximum size in fraction of a full cache size|
