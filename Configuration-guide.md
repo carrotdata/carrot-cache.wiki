@@ -11,3 +11,5 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`storage.size.max`| 1073741824 | `.withCacheMaximumSize(...)`| Maximum cache size (in bytes) |
 |`scavenger.ratio.start`| 0.99 | `.withScavengerStartMemoryRatio(...)` | When to start GC (garbage collection) - size of the cache as a fraction of the maximum cache size |
 |`scavenger.ratio.stop`| 0.9 | `.withScavengerStopMemoryRatio(...)` | When to stop GC (garbage collection) - size of the cache as a fraction of the maximum cache size |  
+|`scavenger.dump.entry.below.min`| 0.1 | `.withScavengerDumpEntryBelowMin(...)` | Scavenger discards cached entry if its popularity is in this lower percentile - start value (minimum)|
+|`scavenger.dump.entry.below.max`| 0.5 | `.withScavengerDumpEntryBelowMin(...)` | Scavenger discards cached entry if its popularity is in this lower percentile - stop value (maximum)|
