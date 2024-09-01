@@ -1,1 +1,13 @@
-Configuration guide
+## Full list of configuration options
+
+Table 1. List of all configuration options and corresponding `Builder` API calls
+
+| Config | Default value | Builder API | Description |
+|--------|---------------|-------------|-------------|
+|`cache.names`|"cache" | N/A |  List of all cache names, comma-separated|
+|`cache.types`|"memory"| N/A | List of cache types, comma-separated|
+|`data.root.dir`|"./data"| `.withDataRootDir(...)`| Data root directory, where cache data and snapshots are stored|
+|`data.segment.size`| 4194304 | `.withCacheDataSegmentSize(...)`| Data segment size in bytes |
+|`storage.size.max`| 1073741824 | `.withCacheMaximumSize(...)`| Maximum cache size (in bytes) |
+|`scavenger.ratio.start`| 0.99 | `.withScavengerStartMemoryRatio(...)` | When to start GC (garbage collection) - size of the cache as a fraction of the maximum cache size |
+|`scavenger.ratio.stop`| 0.9 | `.withScavengerStopMemoryRatio(...)` | When to stop GC (garbage collection) - size of the cache as a fraction of the maximum cache size |  
