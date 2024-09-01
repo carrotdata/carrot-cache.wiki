@@ -12,6 +12,7 @@
 10. [Admission Controller](#AdmissionController)
 11. [Promotion controller](#PromotionController)
 12. [Throughput controller](#TputController)
+13. [Expiration support](#Expiration)
 13. [Scavenger - garbage collector](#Scavenger)
 14. [Persistence](#Persistence)
 15. [Compression](#Compression)
@@ -620,6 +621,85 @@ b.withVacuumCleanerInterval(60)
 // Set more configuration
 ...
 Cache c = b.buildDiskCache();
+```
+
+## Expiration support <a name="Expiration"></a>
+
+By default, `Carrot Cache` does not support object expiration. To enable this feature, you need to set an `IndexFormat` that includes expiration support (tip: all such classes have `WithExpire` in their names). Additionally, you can (optionally) configure an expiration-aware admission controller to further optimize the cache’s behavior regarding expired objects. We will discuss both options in more detail to help you configure the cache according to your specific needs.
+
+### Option 1 (without admission controller)
+
+- **Config file**
+
+```bash
+
+index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
+# We recommend using this selector
+recycling.selector.impl=com.carrotdata.cache.controllers.LRCRecyclingSelector
+``` 
+
+- **JavaAPI** 
+
+```java
+Builder b = new Builder("L2");
+
+b.withMainQueueIndexFormat(com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat.class.getName()).
+b.withRecyclingSelector(com.carrotdata.cache.controllers.LRCRecyclingSelector.class.getName())
+// Set more configuration
+...
+Cache c = b.buildDiskCache();
+``` 
+
+### Option 2 (with admission controller)
+
+- **Config file**
+
+```bash
+
+index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
+// We recommend using this selector (its default one, so you do not have to set explicitly)
+recycling.selector.impl=com.carrotdata.cache.controllers.MinAliveRecyclingSelector
+admission.controller.impl=com.carrotdata.cache.controllers.ExpirationAwareAdmissionController
+``` 
+
+- **JavaAPI** 
+
+```java
+Builder b = new Builder("L1");
+
+b.withMainQueueIndexFormat(com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat.class.getName()).
+.withRecyclingSelector(com.carrotdata.cache.controllers.MinAliveRecyclingSelector.class.getName()).
+.withAdmissionController(com.carrotdata.cache.controllers.ExpirationAwareAdmissionController.class.getName());
+// Set more configuration
+...
+Cache c = b.buildMemoryCache();
+``` 
+
+You can use the [`AQBasedExpirationAwareAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/AQBasedExpirationAwareAdmissionController.java) for disk-based caches to reduce the overall write load on the disk. `Option 2` generally performs better in most scenarios, as it reduces load on the CPU and decreases the number of data segments that the `Scavenger` needs to process on average. However, as with any configuration, your mileage may vary (YMMV), so it’s recommended to test both options to determine which works best for your specific use case.
+
+The default implementation of expiration support, [`com.carrotdata.cache.expire.ExpireSupportSecondsMinutes`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/expire/ExpireSupportSecondsMinutes.java), tracks expiration times in the range of [1 second to 16,384 minutes], which is sufficient for the majority of use cases. Any expiration value greater than this maximum will be adjusted to the maximum allowed value. The accuracy of the internal expiration time representation exceeds 99.7%, and the system guarantees that no item in the cache will survive beyond its expiration time limit.
+
+If you require a larger expiration time range than 16,384 minutes (approximately 11 days), you can use the alternative implementation: [`com.carrotdata.cache.expire.ExpireSupportSecondsMinutesHours`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/expire/ExpireSupportSecondsMinutesHours.java), which supports a maximum expiration time of 8,192 hours (more than 341 days). This extended range can be particularly useful in applications where long-term caching is necessary.
+
+> `Carrot Cache` uses only 2 bytes per object to store its expiration time. 
+
+- **Config file**
+
+```bash
+# Expire support implementation
+expire.support.impl=com.carrotdata.cache.expire.ExpireSupportSecondsMinutesHours
+
+```
+
+- **Java API**
+
+```java
+
+Builder b = new Builder("L1");
+b.withExpireSupport(com.carrotdata.cache.expire.ExpireSupportSecondsMinutesHours.class.getName());
+
+Cache c = b.buildMemoryCache();
+
 ```
 
 ## Persistence
