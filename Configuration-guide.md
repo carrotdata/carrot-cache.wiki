@@ -42,3 +42,14 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`expire.bin.value.start` | 60 | `.withExpireStartBinValue(...)` | Used by [`ExpirationAwareAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/ExpirationAwareAdmissionController.java) - smallest expiration time assigned to bin 0. All objects with expiration time less or equals to this value will be assigned `Rank 0` and put into `bin 0` |
 |`expire.multiplier.value` | 2.0 | `.withExpireBinMultiplier(...)` | Used by [`ExpirationAwareAdmissionController`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/controllers/ExpirationAwareAdmissionController.java) - bin value multiplier. If X - maximum expiration time supported by `bin k`, then X * `expire.multiplier.value` = maximum expiration time supported by `bin k+1` |
 |`cache.wait.put.max.ms`| 20 | `.withCacheMaximumWaitTimeOnPut(...) | Maximum wait time on cache PUT operation in milliseconds |
+|`compression.enabled` | FALSE | `.withCacheCompressionEnabled(...)` | Is compression enabled |
+|`compression.block.size` | 4096 | `.withCacheCompressionBlockSize(...)`| The compression in `Carrot Cache` is block - based. This is the compression block size. The larger the block the better compression ratio, but decompression time increases. 4-8KB are good compromise between compression ratio and performance. |
+|`compression.dictionary.size`| 65536 | `.withCacheCompressionDictionarySize(...)` | Dictionary size used by compression algorithm (`ZSTD`)|
+|`compression.level`| 3 | `.withCacheCompressionLevel(...)` | Compression level. [-1, 22] for `ZSTD`|
+|`compression.codec`| ZSTD | `.withCacheCompressionCodec(...)` | Compression codec, currently only `ZSTD` is supported|
+|`compression.keys.enabled` | TRUE | `.withCacheCompressionKeysEnabled(...)` | Use keys to train dictionary |
+|`save.on.shutdown`| FALSE | `.withCacheSaveOnShutdown(...)` | Save cache on shutdown - persistence |
+|`estimated.avg.kv.size`| 10240 | `.withEstimatedAvgKeyValueSize(...)` | Estimated average key-value size in bytes. If you have good estimate for this value you can change it. This allows cache runtime to better adjust its parameters |
+|`vacuum.cleaner.interval` | -1 | `.withVacuumCleanerInterval(...)` | Vacuum cleaner interval in seconds. -1 - disabled |
+|`victim.evict.all` | FALSE | `.withVictimEvictAll(...)` | In a multi-tier configuration, will **all** evicted objects go to a victim cache |
+|`jmx.metrics.domain.name`| `com.carrotdata.cache` | `.withJMXMetricsDomainName(...)` | JMX metrics domain name |
