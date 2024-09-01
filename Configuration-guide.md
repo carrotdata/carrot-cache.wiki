@@ -35,3 +35,5 @@ Table 1. List of all configuration options and corresponding `Builder` API calls
 |`promotion.controller.impl` | NULL | `.withPromotionController(...)` | Class name for the cache promotion controller implementation (no default) |
 |`recycling.selector.impl` | `com.carrotdata.cache.controllers.MinAliveRecyclingSelector` | `.withRecyclingSelector(...)` | Class name for cache recycling controller implementation (used by Scavenger). Default implementation chooses data segments based on their proportion of an active objects - those with the smallest ones come first. Another good option - LRCRecyclingSelector - Least Recently Created |
 |`data.writer.impl` | `com.carrotdata.cache.io.BaseDataWriter` | `.withDataWriter(...)`| Cache IoEngine data writer implementation class name |
+|`memory.data.reader.impl` | `com.carrotdata.cache.io.BaseMemoryDataReader` |`.withMemoryDataReader(...)` | Class name for the cache data reader implementation (Memory)|
+|`file.data.reader.impl` | `com.carrotdata.cache.io.BaseFileDataReader` |`.withFileDataReader(...)` | Class name for the cache data reader implementation (File)|
