@@ -1,6 +1,6 @@
 ## Quick start
 
-### Create In-Memory Cache
+### Create In-Memory Cache  <a name="CreateMemoryCache"></a>
 
 ```java
 import com.carrotdata.cache.*;
@@ -29,7 +29,7 @@ protected Cache createInMemoryCache(String cacheName) throws IOException {
 }
 ```
 
-### Create Disk-Based Cache
+### Create Disk-Based Cache <a name="CreateDiskCache"></a>
 
 ```java
 import com.carrotdata.cache.*;
@@ -53,7 +53,7 @@ protected Cache createDiskCache(String cacheName) throws IOException {
 }
 ```
 
-### Create Hybrid Cache (RAM -> SSD)
+### Create Hybrid Cache (RAM -> SSD) <a name="CreateHybridCache"></a>
 
 ```java
 protected Cache createHybridCache(String ramCacheName, String diskCacheName) throws IOException {
@@ -64,7 +64,7 @@ protected Cache createHybridCache(String ramCacheName, String diskCacheName) thr
 }
 ```
 
-### Create Tandem Cache (RAM -> Compressed RAM)
+### Create Tandem Cache (RAM -> Compressed RAM) <a name="CreateTandemCache"></a>
 
 ```java
 import com.carrotdata.cache.*;
@@ -98,7 +98,7 @@ protected Cache createTandemCache(String ramCacheName, String ramCompressedCache
 }
 ```
 
-### Create cache using cache configuration file
+### Create cache using cache configuration file <a name="CreateCacheConfig"></a>
 
 The code below demonstrates a generic method for creating caches, including multi-level configurations, from a supplied configuration file. This approach allows you to easily define and manage cache settings, enabling flexible customization to suit various application requirements. By leveraging a configuration file, you can efficiently set up complex cache structures without hardcoding parameters, ensuring that your cache setup remains adaptable and scalable as your needs evolve.
 
@@ -125,7 +125,7 @@ protected Cache createCacheFromConfigFile(String pathToFile) throws IOException 
 
 ```
 
-### Load cache from a disk with a configuration file
+### Load cache from a disk with a configuration file <a name="LoadCache"></a>
 
 The code below demonstrates a generic method for loading caches from a saved snapshot on disk. This approach ensures that your cache can be quickly restored to its previous state, minimizing downtime and eliminating the need to rebuild the cache from scratch. By leveraging saved snapshots, you can preserve important cached data across sessions, enhancing both the reliability and performance of your application.
 
@@ -167,7 +167,7 @@ protected Cache loadCache(String pathToFile) throws IOException {
 
 ```
 
-### Load cache from a disk (programmatically)
+### Load cache from a disk (programmatically) <a name="LoadCacheAPI"></a>
 
 The code below demonstrates a generic method for loading caches from a saved snapshot on disk without relying on a configuration file, allowing the cache to be created purely programmatically. This approach is useful when flexibility and dynamic cache creation are required, as it enables you to restore the cache state directly in your code. By bypassing the need for a configuration file, you can tailor the cache initialization process to specific runtime conditions or application logic, ensuring a seamless and efficient recovery of cached data.
 
