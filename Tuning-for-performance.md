@@ -16,7 +16,7 @@ L2.scavenger.number.threads=4
 # Dump all objects
 L2.scavenger.dump.entry.below.min=1.0
 L2.scavenger.dump.entry.below.max=1.0
-# Use MinAliveRecyclingSelector - process in GC the oldest data segments first
+# Use MinAliveRecyclingSelector - process data segments with minimal active objects ratio first
 L2.recycling.selector.impl=com.carrotdata.cache.controllers.MinAliveRecyclingSelector
 # Enable expiration support
 L2.index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
@@ -50,7 +50,7 @@ L2.scavenger.number.threads=2
 # Dump all objects
 L2.scavenger.dump.entry.below.min=0.1
 L2.scavenger.dump.entry.below.max=0.2
-# Use MinAliveRecyclingSelector - process in GC the oldest data segments first
+# Use MinAliveRecyclingSelector - process data segments with minimal active objects ratio first
 L2.recycling.selector.impl=com.carrotdata.cache.controllers.MinAliveRecyclingSelector
 # Enable expiration support
 L2.index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
