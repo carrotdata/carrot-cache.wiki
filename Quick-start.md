@@ -245,10 +245,12 @@ import com.carrotdata.cache.*;
 import com.carrotcache.cache.controllers.*;
 import com.carrotdata.cache.index.*;
 
-protected createCache() {
-   .withRecyclingSelector(MinAliveRecyclingSelector.class.getName())  // Specify recycling selector type
-   .withMainQueueIndexFormat(SubCompactBaseWithExpireIndexFormat.class.getName())  // This index format supports cache expiration 
-   .withAdmissionController(ExpirationAwareAdmissionController.class.getName());  // Specify cache admission controller
-
+protected createCache(String cacheName) {
+  Builder b =  new Builder(cacheName);
+   b.withRecyclingSelector(MinAliveRecyclingSelector.class.getName())  // Specify recycling selector type
+   b.withMainQueueIndexFormat(SubCompactBaseWithExpireIndexFormat.class.getName())  // This index format supports cache expiration 
+   b.withAdmissionController(ExpirationAwareAdmissionController.class.getName());  // Specify cache admission controller
+   // ...
+   return b.buildMemoryCache();
 }
 ```
