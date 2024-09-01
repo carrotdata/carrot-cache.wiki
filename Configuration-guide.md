@@ -1,6 +1,6 @@
-## Full list of configuration options
+## List of configuration options
 
-Table 1. List of all configuration options and corresponding `Builder` API calls
+Table 1. List of most important configuration options and corresponding `Builder` API calls
 
 | Config | Default value | Builder API | Description |
 |--------|---------------|-------------|-------------|
