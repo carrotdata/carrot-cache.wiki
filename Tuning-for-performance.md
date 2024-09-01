@@ -1,4 +1,4 @@
-## Scavenger (Garbage Collector) tuning
+## Scavenger (Garbage Collector) tuning <a name="Scavenger"></a>
 
 By default, `Carrot Cache` runs the `Scavenger` in a single thread. If the `Scavenger` cannot keep up with the update rates, you can increase the number of threads to enhance its performance. Additionally, there are two other configuration options that significantly impact `Scavenger`'s efficiency: `scavenger.dump.entry.below.min` and `scavenger.dump.entry.below.max`. Increasing these values will boost `Scavenger`'s performance, but it’s important to note that this may also affect the overall cache hit rate.
 
@@ -38,7 +38,7 @@ b.withScavengerNumberOfThreads(4).
 Cache c = b.buildDiskCache();
 ```
 
-## Efficiency
+### Efficiency
 
 ```bash
 # Define disk-based cache with a logical name `L2`
@@ -73,7 +73,7 @@ b.withScavengerNumberOfThreads(4).
 Cache c = b.buildDiskCache();
 ```
 
-## Thread Local Storage usage
+## Thread Local Storage usage <a name="TLS"></a>
 
 By default, `Carrot Cache` enables thread-local storage support, which helps improve overall performance by reducing contention and overhead. This optimization is particularly effective if your application uses fixed or limited thread pools. However, if your application does not utilize thread pooling and instead creates new threads on demand, you will need to disable this configuration option. Failing to do so could lead to inefficiencies, as the benefits of thread-local storage diminish when threads are frequently created and destroyed.
 
