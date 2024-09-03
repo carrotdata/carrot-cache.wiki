@@ -238,7 +238,7 @@ System.out.printf("Value for key %s is %s", key2, result);
 
 ```
 
-> Note: Carrot Cache, by default, disables both: compression and expiration support. You have to enable them either through configuration file or programmatically.
+> Note: Carrot Cache, by default, disables both: compression and expiration support. You have to enable them either through configuration file if you use it to create a cache or programmatically.
 
 - **Config file**
 
