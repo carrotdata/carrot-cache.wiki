@@ -53,3 +53,5 @@ Table 1. List of most important configuration options and corresponding `Builder
 |`vacuum.cleaner.interval` | -1 | `.withVacuumCleanerInterval(...)` | Vacuum cleaner interval in seconds. -1 - disabled |
 |`victim.evict.all` | FALSE | `.withVictimEvictAll(...)` | In a multi-tier configuration, will **all** evicted objects go to a victim cache |
 |`jmx.metrics.domain.name`| `com.carrotdata.cache` | `.withJMXMetricsDomainName(...)` | JMX metrics domain name |
+
+> Note: `Carrot Cache` supports unit sizes ( k - kilo, m - mega, g - giga, t - tera( in numeric properties, i.e you can specify `10m` instead of `10485760`
