@@ -65,12 +65,12 @@ root.dir.path=./data
 #   
 # Data segment size 
 # Default is 4MB (Memory)
-data.segment.size=4194304
+data.segment.size=4m
 
 # 
 # Maximum storage limit to use for cache 
 # Default - 1GB
-storage.size.max=1073741824
+storage.size.max=1g
 
 #
 # Class name for cache admission controller implementation (no default)
@@ -141,16 +141,11 @@ L2.memory.data.reader.impl=com.carrotdata.cache.io.BaseMemoryDataReader
 #
 L2.file.data.reader.impl=com.carrotdata.cache.io.BaseFileDataReader
 
-#
-# Compression block size
-#
-compression.block.size=8192
 ```
 
 - **Java API**
 ```java
 Builder b = new Builder("L2");
-b.withCacheCompressionBlockSize(8192)
 b.withDataWriter(com.carrotdata.cache.io.BaseDataWriter.class.getName()).
 b.withMemoryDataReader(com.carrotdata.cache.io.BaseMemoryDataReader.class.getName()).
 b.withFileDataReader(com.carrotdata.cache.io.BaseFileDataReader.class.getName()).
@@ -236,10 +231,10 @@ L1.index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIn
 - **Java API**
 ```java
 Builder b = new Builder("L1");
-b.withMainQueueIndexFormat()
+b.withMainQueueIndexFormat(com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat.class.getName())
 // Set more configuration
 ...
-Cache c = b.buildMemoryCache(com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat.class.getName());
+Cache c = b.buildMemoryCache();
 ```
 
 ## Data segments <a name="DataSegments"></a>
@@ -253,9 +248,9 @@ Data segments are the storage locations for cached objects, and they can be loca
 # 
 # Default for all caches  
 # Data segment size 
-data.segment.size=4194304
+data.segment.size=4m
 # For cache 'L2'
-L2.data.segment.size=10000000
+L2.data.segment.size=10m
 
 ```
 
@@ -435,7 +430,6 @@ b.withAdmissionController(com.carrotdata.cache.controllers.ExpirationAwareAdmiss
 ...
 Cache c = b.buildDiskCache();
 ``` 
-
 
 ## Promotion controller <a name="PromotionController"></a>
 
@@ -625,7 +619,7 @@ Cache c = b.buildDiskCache();
 
 ## Expiration support <a name="Expiration"></a>
 
-By default, `Carrot Cache` does not support object expiration. To enable this feature, you need to set an `IndexFormat` that includes expiration support (tip: all such classes have `WithExpire` in their names). Additionally, you can (optionally) configure an expiration-aware admission controller to further optimize the cache’s behavior regarding expired objects. We will discuss both options in more detail to help you configure the cache according to your specific needs.
+By default, `Carrot Cache` does not support object expiration. To enable this feature, you need to set an `IndexFormat` that includes expiration support (tip: all such classes have `WithExpire` in their names). Additionally, you can (optionally) configure an expiration-aware admission controller to further optimize the cache’s behavior regarding expired objects. We will discuss both options in more details to help you configure the cache according to your specific needs.
 
 ### Option 1 (without admission controller)
 
@@ -633,7 +627,9 @@ By default, `Carrot Cache` does not support object expiration. To enable this fe
 
 ```bash
 
+# Set index format which supports object expiration
 index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
+
 # We recommend using this selector
 recycling.selector.impl=com.carrotdata.cache.controllers.LRCRecyclingSelector
 ``` 
@@ -656,8 +652,10 @@ Cache c = b.buildDiskCache();
 
 ```bash
 
+# Set index format which supports object expiration
 index.format.impl=com.carrotdata.cache.index.SubCompactBaseNoSizeWithExpireIndexFormat
-// We recommend using this selector (its default one, so you do not have to set explicitly)
+
+# We recommend using this selector (its default one, so you do not have to set explicitly)
 recycling.selector.impl=com.carrotdata.cache.controllers.MinAliveRecyclingSelector
 admission.controller.impl=com.carrotdata.cache.controllers.ExpirationAwareAdmissionController
 ``` 
@@ -764,7 +762,7 @@ compression.dictionary.size=65536
 # Compression level (0-22 for ZSTD), default is 3.
 # You can try negative levels as well, such as -1
 #
-compression.level=3
+compression.level=-1
 
 #
 # Compression dictionary enabled
