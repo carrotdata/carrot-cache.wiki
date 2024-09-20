@@ -97,7 +97,7 @@ Builder b = new Builder("L2");
 b.withCacheRootDir("./data").
 b.withCacheDataSegmentSize(5_000_000).
 b.withCacheMaximumSize(5_000_000_000)
-b.withAdmissionController(com.carrotdata.cache.controllers.AQBasedExpiurationAwareAdmissionContrller.class.hgetName()).
+b.withAdmissionController(com.carrotdata.cache.controllers.AQBasedExpirationAwareAdmissionContrller.class.hgetName()).
 b.withThroughputController(com.carrotdata.cache.controllers.BaseThroughputContrller.class.hgetName()).
 
 // Set more configuration
