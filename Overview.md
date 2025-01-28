@@ -17,6 +17,7 @@
 14. [Persistence](#Persistence)
 15. [Compression](#Compression)
 16. [True Data Tiering](#TrueDataTiering)
+17. [Object Cache](#ObjectCache)
 
 ## Introduction
 The `Carrot Cache` (`CC`) project is dedicated to revolutionizing data caching by offering a flexible framework that allows users to build custom caching solutions with ease. At its core, `CC` is a 100% Java-based solution that leverages off-heap memory to significantly reduce the impact on Java garbage collection (GC), ensuring optimal performance even under heavy loads. 
@@ -732,7 +733,7 @@ Cache c = b.buildMemoryCache();
 ```
 ## Compression
 
-`Carrot Cache` supports server-side data compression, which is disabled by default. The compression algorithm used is `Zstandard`, with dictionary mode enabled. This approach is particularly efficient at compressing small to medium-sized objects, ranging from tens to hundreds of bytes, and offers significant advantages over client-side compression. In multiple benchmarks, we found that `Carrot Cache` compression is, on average, between **2 and 5.4 times** more efficient than client-side compression. This efficiency not only reduces storage requirements but also improves cache performance by minimizing the amount of data that needs to be read from or written to the disk. For detailed benchmark results, you can refer to our findings [here](https://github.com/carrotdata/membench#memcarrot-011-vs-memcached-1629). By default, `Carrot Cache` uses keys to train its internal dictionary, but this feature can be disabled through the cache configuration. Disabling this can be beneficial when keys are randomized and not easily compressible. 
+`Carrot Cache` supports server-side data compression, which is disabled by default. The compression algorithm used is `Zstandard`, with dictionary mode enabled. This approach is particularly efficient at compressing small to medium-sized objects, ranging from tens to hundreds of bytes, and offers significant advantages over client-side compression. In multiple benchmarks, we found that `Carrot Cache` compression is, on average, between **2 and 5.4 times** more efficient than client-side compression. This efficiency not only reduces storage requirements but also improves cache performance by minimizing the amount of data that needs to be read from or written to the disk. For detailed benchmark results, you can refer to our findings [here](https://github.com/carrotdata/membench#memcarrot-011-vs-memcached-1629). By default, `Carrot Cache` uses keys to train its internal dictionary, but this feature can be disabled through the cache configuration. Disabling this can be beneficial when keys are randomized and not easily compressible. By default, the cache creates a single compression dictionary by analyzing incoming data when cache operations begin. This approach works well if the cache workload pattern remains consistent, but it can lead to subpar performance when the workload changes frequently. `Carrot Cache` supports an **experimental** `continuously adaptive` mode, but this mode is disabled by default. When enabled, `Carrot Cache` monitors compression efficiency and, if it falls below a predefined threshold, initiates a new cycle of dictionary training. This process generates a new compression dictionary, which then replaces the existing one. Several configuration parameters control this process. Please refer to the next section for instructions on how to enable this mode and configure the related parameters.
 
 ### Configuration <a name="CompressionConf"></a>
 
@@ -773,6 +774,29 @@ compression.dictionary.enabled=true
 # Train dictionary on keys as well?
 #
 compression.keys.enabled=false
+
+#
+# Enable continously adaptive mode (dictionary re-training)
+#
+compression.retrain.enabled=false
+
+#
+# Re-training interval (seconds) - the minimum time interval 
+# between re-training attempts
+#
+compression.retrain.interval=3600
+
+#
+# Re-training threshold - current average compression ratio 
+# relative to a maximum registered during current session
+#
+compression.retrain.trigger.value=0.85
+
+#
+# Maximum number of compression dictionaries to keep
+#
+compression.max.dictionaries=50
+
 ```
 
 - **Java API**
@@ -780,11 +804,15 @@ compression.keys.enabled=false
 ```java
 Builder b = new Builder("L1");
 b.withCacheCompressionEnabled(true).
-b.withCacheCompressionBlockSize(4096).
-b.withCacheCompressionDictionarySize(1_000_000).
-b.withCacheCompressionLevel(-1).
-b.withCacheCompressionDictionaryEnabled(true).
-b.withCacheCompressionKeysEnabled(false)
+withCacheCompressionBlockSize(4096).
+withCacheCompressionDictionarySize(1_000_000).
+withCacheCompressionLevel(-1).
+withCacheCompressionDictionaryEnabled(true).
+withCacheCompressionKeysEnabled(false).
+withAdaptiveCompressionEnabled(true).
+withCompressionRetrainInterval(3600).
+withCompressionRetrainTriggerValue(0.85).
+withCompressionMaxDictionaries(50);
 
 // Set more configuration
 ...
@@ -797,9 +825,44 @@ Cache c = b.buildMemoryCache();
 
 This efficiency allows `Carrot Cache` to store virtually any object on disk, regardless of its size, making it an ideal solution for applications with large datasets. In contrast, competitors often require significantly more RAM, with overheads of 100+ bytes per cached object, which can limit their ability to handle large-scale, disk-based caching efficiently.
 
+## Object Cache <a name="ObjectCache"></a>
 
+Class: [`com.carrotdata.cache.ObjectCache`](https://github.com/carrotdata/carrot-cache/blob/main/src/main/java/com/carrotdata/cache/ObjectCache.java)
 
+The `Cache` class provides a low-level API and supports only byte arrays and direct memory pointers as keys and values. To work with Java objects, you need to use the `ObjectCache` class. The `ObjectCache` class internally handles the serialization and deserialization of Java objects into byte arrays using the **Kryo** serialization library. 
 
+The `Builder` class provides an API to create both memory-based and disk-based object caches.  
 
+**Example:**  
+
+```java
+Builder b = new Builder("L1");
+b.withCacheCompressionEnabled(true);
+
+// Set more configuration
+...
+// Create in-memory object cache
+ObjectCache c = b.buildObjectMemoryCache();
+
+// Set key and value classes
+c.addKeyValueClasses(String.class, String.class);
+
+// Put key value pair with expiration time 120 sec
+// Expiration time is the absolute time in ms
+c.put("key", "value", System.currentTimeMillis() + 120 * 1000);
+
+// Read value
+String value = (String) c.get("key")
+``` 
+
+The `ObjectCache` class provides generic methods such as `get(Object key)`, `put(Object key, Object value, long expire)`, `delete(Object key)`, and `exists(Object key)`. Its API is more limited compared to the `Cache` API. Before using `ObjectCache`, you must specify the key and value classes using `addKeyValueClasses` method and (optionally) customize `Kryo` serializers. You can do this by adding custom class serializers to `Kryo` using the `addSerdeInitializationListener(SerdeInitializationListener listener)` method in the `ObjectCache` API.
+
+```java
+public static interface SerdeInitializationListener {
+    void initSerde(Kryo kryo);
+}
+```
+
+Use `SerdeInitializationListener` if you have classes that `Kryo` cannot serialize or deserialize by default. For more details, please refer to the [Kryo documentation](https://github.com/EsotericSoftware/kryo).
 
 
