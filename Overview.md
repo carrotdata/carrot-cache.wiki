@@ -833,7 +833,7 @@ The `Cache` class provides a low-level API and supports only byte arrays and dir
 
 The `Builder` class provides an API to create both memory-based and disk-based object caches.  
 
-**Example:**  
+### Usage example
 
 ```java
 Builder b = new Builder("L1");
@@ -844,9 +844,6 @@ b.withCacheCompressionEnabled(true);
 // Create in-memory object cache
 ObjectCache c = b.buildObjectMemoryCache();
 
-// Set key and value classes
-c.addKeyValueClasses(String.class, String.class);
-
 // Put key value pair with expiration time 120 sec
 // Expiration time is the absolute time in ms
 c.put("key", "value", System.currentTimeMillis() + 120 * 1000);
@@ -855,7 +852,7 @@ c.put("key", "value", System.currentTimeMillis() + 120 * 1000);
 String value = (String) c.get("key")
 ``` 
 
-The `ObjectCache` class provides generic methods such as `get(Object key)`, `put(Object key, Object value, long expire)`, `delete(Object key)`, and `exists(Object key)`. Its API is more limited compared to the `Cache` API. Before using `ObjectCache`, you must specify the key and value classes using `addKeyValueClasses` method and (optionally) customize `Kryo` serializers. You can do this by adding custom class serializers to `Kryo` using the `addSerdeInitializationListener(SerdeInitializationListener listener)` method in the `ObjectCache` API.
+The `ObjectCache` class provides generic methods such as `get(Object key)`, `put(Object key, Object value, long expire)`, `delete(Object key)`, and `exists(Object key)`. Its API is more limited compared to the `Cache` API. Before using `ObjectCache` you may need (optionally) to customize `Kryo` serializers. You can do this by adding custom class serializers to `Kryo` using the `addSerdeInitializationListener(SerdeInitializationListener listener)` method in the `ObjectCache` API.
 
 ```java
 public static interface SerdeInitializationListener {
@@ -865,4 +862,24 @@ public static interface SerdeInitializationListener {
 
 Use `SerdeInitializationListener` if you have classes that `Kryo` cannot serialize or deserialize by default. For more details, please refer to the [Kryo documentation](https://github.com/EsotericSoftware/kryo).
 
+### On heap cache
 
+To improve object cache performance, you can enable a fast on-heap cache using Caffeine. To do this, set the maximum on-heap cache size to any positive value — by default, it’s 0, which means the on-heap cache is disabled. The on-heap cache can significantly boost read performance, as it stores hot data directly in the Java heap. However, it will increase memory usage within the JVM. If persistence is enabled for the object cache, the on-heap cache is also persistent — it will save data to disk during cache or application shutdown. The on-heap cache acts as an L1 cache, holding the most frequently accessed entries. When entries are evicted from the L1 (on-heap) cache, they are promoted to the L2 cache, which is the object cache backed by either off-heap memory or disk.
+
+```java
+Builder b = new Builder("L1");
+b.withCacheCompressionEnabled(true);
+// Sets maximum on heap cache size to 100000 entries
+b.withOnHeapMaxCacheSize(100_000);
+// Set more configuration
+...
+// Create in-memory object cache
+ObjectCache c = b.buildObjectMemoryCache();
+
+// Put key value pair with expiration time 120 sec
+// Expiration time is the absolute time in ms
+c.put("key", "value", System.currentTimeMillis() + 120 * 1000);
+
+// Read value
+String value = (String) c.get("key")
+``` 
