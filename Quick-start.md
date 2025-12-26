@@ -186,7 +186,7 @@ import com.carrotdata.cache.*;
 protected Cache loadOrCreateMemoryCache(String cacheName) throws IOException {
   Cache cache = null;
   if (conf.isSaveOnShutdown(mainCache)) {        
-      cache = Cache.loadCache(cacheNames[i]);
+      cache = Cache.loadCache(cacheName);
   }
   if (cache == null) {
     // Nothing to load, so create new ones
